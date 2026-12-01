@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+@variant dark (&:where(.dark, .dark *));
+
+@layer base {
+	html {
+		color-scheme: light;
+	}
+
+	html.dark {
+		color-scheme: dark;
+	}
+
+	body {
+		@apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100;
+	}
+}
+
+@layer components {
+	.dark .recharts-text,
+	.dark .recharts-cartesian-axis-tick-value,
+	.dark .recharts-polar-angle-axis-tick-value,
+	.dark .recharts-polar-radius-axis-tick-value,
+	.dark .recharts-legend-item-text,
+	.dark .recharts-label {
+		fill: #f8fafc !important;
+	}
+
+	.dark .recharts-default-tooltip {
+		background-color: #1e293b !important;
+		border-color: #475569 !important;
+	}
+
+	.dark .recharts-tooltip-label,
+	.dark .recharts-tooltip-item {
+		color: #f8fafc !important;
+	}
+
+	.dark .recharts-tooltip-label {
+		color: #cbd5e1 !important;
+	}
+}

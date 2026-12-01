@@ -1,0 +1,318 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  user_id    Int       @id @default(autoincrement())
+  first_name String    @db.VarChar(150)
+  last_name  String    @db.VarChar(150)
+  password   String    @db.VarChar(255)
+  email      String    @db.VarChar(150) @unique
+  is_active  Boolean?  @default(true)
+  created_at DateTime? @default(now()) @db.Timestamp(6)
+  
+  created_by       Int?
+  creator          User?   @relation("UserCreator", fields: [created_by], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+  created_users    User[]  @relation("UserCreator")
+  
+  updated_by       Int?
+  updater          User?   @relation("UserUpdater", fields: [updated_by], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+  updated_users    User[]  @relation("UserUpdater")
+  
+  role_id    Int
+  role       role      @relation(fields: [role_id], references: [role_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("user")
+}
+
+model citizen {
+  citizen_id       Int                @id @default(autoincrement())
+  first_name       String             @db.VarChar(100)
+  last_name        String             @db.VarChar(150)
+  dni              String             @unique @db.VarChar(20)
+  sex              String             @db.VarChar(20)
+  birthdate        DateTime           @db.Date
+  phone_number     String?            @db.VarChar(20)
+  email            String?            @db.VarChar(100) @unique
+  occupation       String?            @db.VarChar(100)
+  polling_station  String?            @db.VarChar(100)
+  municipality     String             @db.VarChar(100)
+  sector           String?            @db.VarChar(100)
+  address          String?
+  promoter_name    String?            @db.VarChar(150)
+  vip              Boolean?           @default(false)
+  updated_at       DateTime?          @default(now()) @db.Timestamp(6)
+  created_at       DateTime?          @default(now()) @db.Timestamp(6)
+  
+  created_by       Int?
+  
+  updated_by       Int?
+  
+  id_community     Int?
+  community        community?         @relation(fields: [id_community], references: [community_id], onDelete: NoAction, onUpdate: NoAction)
+  
+  pets                             pet[]
+  citizen_event                    citizen_event[]
+  citizen_service_participation    citizen_service_participation[]
+   citizen_tags                     citizen_tag[]
+   promoter                         promoter?
+
+   @@map("citizen")
+}
+
+model pet {
+  pet_id             Int       @id @default(autoincrement())
+  name               String    @db.VarChar(100)
+  species            String    @db.VarChar(50)
+  breed              String?   @db.VarChar(50)
+  birthdate          DateTime? @db.Date
+  sex                String?   @db.VarChar(20)
+  vaccination_status String?   @db.VarChar(50)
+  qr_card            String?   @db.VarChar(100)
+  description        String?   @db.Text
+  status             String?   @db.VarChar(50) 
+  is_missing         Boolean?  @default(false)
+  
+  created_at         DateTime? @default(now()) @db.Timestamp(6)
+  updated_at         DateTime? @default(now()) @db.Timestamp(6)
+  created_by         Int?
+  updated_by         Int?
+
+  citizen_id         Int
+  owner              citizen   @relation(fields: [citizen_id], references: [citizen_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("pet")
+}
+
+model event {
+  event_id      Int                @id @default(autoincrement())
+  event_name    String             @db.VarChar(150)
+  event_date    DateTime           @db.Date
+  event_type    String?            @db.VarChar(10)
+  description   String?
+  created_by    Int?
+  updated_by    Int?
+  created_at    DateTime?          @default(now()) @db.Timestamp(6)
+  updated_at    DateTime?          @default(now()) @db.Timestamp(6)
+  
+   community_id  Int?
+   community     community?         @relation(fields: [community_id], references: [community_id], onDelete: NoAction, onUpdate: NoAction)
+   
+   promoter_id   Int?
+   promoter      promoter?          @relation(fields: [promoter_id], references: [promoter_id], onDelete: NoAction, onUpdate: NoAction)
+   
+   event_service                  event_service[]
+  citizen_event                  citizen_event[]
+  citizen_service_participation  citizen_service_participation[]
+
+  @@map("campaign")
+}
+
+model sector {
+  sector_id   Int       @id @default(autoincrement())
+  name        String    @unique @db.VarChar(150)
+  created_at  DateTime? @default(now()) @db.Timestamp(6)
+  updated_at  DateTime? @default(now()) @db.Timestamp(6)
+
+  communities community[]
+
+  @@map("sector")
+}
+
+model community {
+  community_id     Int        @id @default(autoincrement())
+  community_number String     @db.VarChar(120)
+  short_name       String     @db.VarChar(100)
+  full_name        String?    @db.VarChar(1200)
+  google_maps_link String?    @db.VarChar(500)
+  created_at       DateTime?  @default(now()) @db.Timestamp(6)
+  updated_at       DateTime?  @default(now()) @db.Timestamp(6)
+  created_by       Int?
+  updated_by       Int?
+  
+  sector_id        Int
+  sector           sector     @relation(fields: [sector_id], references: [sector_id], onDelete: NoAction, onUpdate: NoAction)
+  
+  location_id      Int?
+  location         location?  @relation("CommunityLocation", fields: [location_id], references: [location_id], onDelete: NoAction, onUpdate: NoAction)
+  
+  event            event[]
+  citizen          citizen[]
+  locations        location[]  @relation("LocationCommunity")
+}
+
+model role {
+  role_id     Int     @id @default(autoincrement())
+  role_name   String  @db.VarChar(50)
+  description String?
+  
+  users       User[]
+}
+
+model urbanizacion_group {
+  group_id       Int       @id @default(autoincrement())
+  canonical_name String    @unique @db.VarChar(150)
+  created_at     DateTime? @default(now()) @db.Timestamp(6)
+  updated_at     DateTime? @default(now()) @db.Timestamp(6)
+
+  variants       urbanizacion_variant[]
+
+  @@map("urbanizacion_group")
+}
+
+model urbanizacion_variant {
+  variant_id     Int       @id @default(autoincrement())
+  variant_name   String    @unique @db.VarChar(150)
+  created_at     DateTime? @default(now()) @db.Timestamp(6)
+
+  group_id       Int
+  group          urbanizacion_group @relation(fields: [group_id], references: [group_id], onDelete: Cascade)
+
+  @@map("urbanizacion_variant")
+}
+
+model location {
+  location_id       Int         @id @default(autoincrement())
+  location_name     String      @db.VarChar(150)
+  google_maps_link  String      @db.VarChar(500)
+  address           String?     @db.VarChar(200)
+  latitude          Float?
+  longitude         Float?
+  created_at        DateTime?   @default(now()) @db.Timestamp(6)
+  updated_at        DateTime?   @default(now()) @db.Timestamp(6)
+  
+  classification_id Int?
+  classification    location_classification? @relation(fields: [classification_id], references: [classification_id], onDelete: NoAction, onUpdate: NoAction)
+  
+  community_id      Int?
+  sector            community?               @relation("LocationCommunity", fields: [community_id], references: [community_id], onDelete: NoAction, onUpdate: NoAction)
+  
+  communities       community[]              @relation("CommunityLocation")
+
+  @@map("location")
+}
+
+model location_classification {
+  classification_id Int       @id @default(autoincrement())
+  name              String    @unique @db.VarChar(100)
+  created_at        DateTime? @default(now()) @db.Timestamp(6)
+  updated_at        DateTime? @default(now()) @db.Timestamp(6)
+
+  locations         location[]
+
+  @@map("location_classification")
+}
+
+model service {
+  service_id    Int                @id @default(autoincrement())
+  service_name  String             @db.VarChar(100)
+  description   String?
+  created_at    DateTime?          @default(now()) @db.Timestamp(6)
+  updated_at    DateTime?          @default(now()) @db.Timestamp(6)
+  
+  promoter_id   Int?
+  promoter      promoter?          @relation(fields: [promoter_id], references: [promoter_id], onDelete: NoAction, onUpdate: NoAction)
+  
+  event_service                  event_service[]
+  citizen_service_participation  citizen_service_participation[]
+
+  @@map("service")
+}
+
+model promoter {
+  promoter_id   Int       @id @default(autoincrement())
+  name          String    @unique @db.VarChar(150)
+  created_at    DateTime? @default(now()) @db.Timestamp(6)
+  updated_at    DateTime? @default(now()) @db.Timestamp(6)
+
+  events        event[]
+  services      service[]
+
+  citizen_id    Int       @unique
+  citizen       citizen?           @relation(fields: [citizen_id], references: [citizen_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("promoter")
+}
+
+model event_service {
+  event_id    Int
+  service_id  Int
+  notes       String?
+  created_at  DateTime? @default(now()) @db.Timestamp(6)
+  updated_at  DateTime? @default(now()) @db.Timestamp(6)
+  
+  event       event    @relation(fields: [event_id], references: [event_id], onDelete: NoAction, onUpdate: NoAction)
+  service     service  @relation(fields: [service_id], references: [service_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([event_id, service_id])
+  @@map("campaign_service")
+}
+
+model citizen_event {
+  citizen_id         Int
+  event_id           Int
+  participation_date DateTime? @default(now()) @db.Timestamp(6)
+  notes              String?
+  created_at         DateTime? @default(now()) @db.Timestamp(6)
+  updated_at         DateTime? @default(now()) @db.Timestamp(6)
+  
+  event              event    @relation(fields: [event_id], references: [event_id], onDelete: NoAction, onUpdate: NoAction)
+  citizen            citizen  @relation(fields: [citizen_id], references: [citizen_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([citizen_id, event_id])
+  @@map("citizen_campaign")
+}
+
+model citizen_service_participation {
+  citizen_id         Int
+  event_id           Int
+  service_id         Int
+  participation_date DateTime? @default(now()) @db.Timestamp(6)
+  notes              String?
+  created_at         DateTime? @default(now()) @db.Timestamp(6)
+  updated_at         DateTime? @default(now()) @db.Timestamp(6)
+
+  citizen            citizen  @relation(fields: [citizen_id], references: [citizen_id], onDelete: NoAction, onUpdate: NoAction)
+  event              event    @relation(fields: [event_id], references: [event_id], onDelete: NoAction, onUpdate: NoAction)
+  service            service  @relation(fields: [service_id], references: [service_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([citizen_id, event_id, service_id])
+  @@map("citizen_service_participation")
+}
+
+model tag {
+  tag_id     Int     @id @default(autoincrement())
+  tag_name   String  @unique @db.VarChar(100)
+  created_at DateTime? @default(now()) @db.Timestamp(6)
+  updated_at DateTime? @default(now()) @db.Timestamp(6)
+
+  citizen_tags citizen_tag[]
+
+  @@map("tag")
+}
+
+model citizen_tag {
+  citizen_id Int
+  tag_id     Int
+  created_at DateTime? @default(now()) @db.Timestamp(6)
+
+  citizen    citizen  @relation(fields: [citizen_id], references: [citizen_id], onDelete: NoAction, onUpdate: NoAction)
+  tag        tag      @relation(fields: [tag_id], references: [tag_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([citizen_id, tag_id])
+  @@map("citizen_tag")
+}
+
+model sensitive_action_credential {
+  action         String   @id @db.VarChar(50)
+  password_hash  String   @db.VarChar(255)
+  updated_at     DateTime @default(now()) @updatedAt @db.Timestamp(6)
+  updated_by     Int?
+
+  @@map("sensitive_action_credential")
+}
